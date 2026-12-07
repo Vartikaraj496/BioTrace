@@ -8,8 +8,18 @@ import pandas as pd
 import streamlit as st
 
 from utils.analytics import compute_all_summaries, get_biodegradation_status_text
-from utils.constants import LITERATURE_PROFILES, MATERIALS, MATERIAL_COLORS
-from utils.ui import render_html, render_page_hero, render_section_header
+from utils.constants import (
+    LITERATURE_PROFILES,
+    MATERIALS,
+    MATERIAL_COLORS,
+    REFERENCE_PHOTOS,
+)
+from utils.ui import (
+    render_html,
+    render_page_hero,
+    render_reference_photo,
+    render_section_header,
+)
 
 
 def render_comparison(
@@ -26,19 +36,18 @@ def render_comparison(
 
     render_html(
         """
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1rem;">
-            <span class="bt-badge bt-badge-exp">ACTUAL EXPERIMENTAL DATA = Genuine User-Recorded Measurements</span>
-            <span class="bt-badge bt-badge-demo">DEMONSTRATION DATA = Editable 7-Day Illustrative Sample</span>
-            <span class="bt-badge bt-badge-lit">LITERATURE-BASED INFORMATION = External Scientific Explanation</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0.85rem;">
+            <span class="bt-badge bt-badge-exp">Observed / Sample Records</span>
+            <span class="bt-badge bt-badge-lit">Literature-Based Scientific Context</span>
         </div>
         """
     )
 
     summaries = compute_all_summaries(obs_df)
     data_badge = (
-        '<span class="bt-badge bt-badge-demo">Illustrative Demonstration Data</span>'
+        '<span class="bt-badge bt-badge-sample">Sample Dataset</span>'
         if demo_mode
-        else '<span class="bt-badge bt-badge-exp">Actual Experimental Evidence</span>'
+        else '<span class="bt-badge bt-badge-exp">Experimental Data</span>'
     )
 
     # Three complete material cards
@@ -134,11 +143,11 @@ def render_comparison(
                     </div>
                     {obs_html}
                     <div style="margin:0.55rem 0 0.25rem 0;">
-                        {data_badge} <strong>Observed Physical Changes</strong>
+                        <strong>Observed Physical Changes</strong>
                     </div>
                     {phys_html}
                     <div style="margin:0.55rem 0 0.25rem 0;">
-                        {data_badge} <strong>{"Demonstration Findings" if demo_mode else "Experimental Findings"}</strong>
+                        <strong>{"Sample Summary Findings" if demo_mode else "Experimental Findings"}</strong>
                     </div>
                     <p style="font-size:0.87rem;color:#1E293B;background:#F8FAFC;padding:0.55rem;border-radius:8px;margin-bottom:0.55rem;">
                         {html.escape(findings_text)}
@@ -159,10 +168,29 @@ def render_comparison(
                 """
             )
 
+            # Reference photographs for material context (clearly separated from actual trial captures)
+            refs = REFERENCE_PHOTOS.get(mat, [])
+            if refs:
+                with st.container(border=True):
+                    st.caption("Reference Photographs (Material Context — Not Experimental Capture)")
+                    r_cols = st.columns(2)
+                    # Show baseline material and soil/change reference photo
+                    pick = [refs[0], refs[-1]] if len(refs) > 1 else [refs[0]]
+                    for r_idx, ref_item in enumerate(pick):
+                        with r_cols[r_idx]:
+                            render_reference_photo(
+                                ref_item["filename"],
+                                ref_item["caption"],
+                                tag=ref_item["stage"],
+                            )
+
     # Complete Structured Comparison Table
     render_section_header("Complete Comparison Table: Paper vs Plastic vs Organic Waste")
+    if demo_mode:
+        st.caption("Active data source: Sample Dataset (comparison metrics alongside published literature timelines).")
+    else:
+        st.caption("Active data source: Actual Experiment (comparison metrics alongside published literature timelines).")
 
-    prefix = "[Demo Data]" if demo_mode else "[Experimental]"
     table_rows = []
     for mat in MATERIALS:
         s = summaries[mat]
@@ -170,17 +198,16 @@ def render_comparison(
         table_rows.append(
             {
                 "Material": mat,
-                "Source Mode": "Illustrative Demo" if demo_mode else "Actual Experiment",
-                f"{prefix} Days Logged": len(s["days_recorded"]),
-                f"{prefix} Latest Change Level": s["latest_change_level"] or "Not recorded",
-                f"{prefix} Mass Change": (
+                "Days Logged": len(s["days_recorded"]),
+                "Latest Change Level": s["latest_change_level"] or "Not recorded",
+                "Mass Change": (
                     f"{s['mass_change_pct']:+.2f}% ({s['initial_mass_g']:.1f}g → {s['latest_mass_g']:.1f}g)"
                     if s["mass_change_pct"] is not None
                     else ("Single point only" if s["mass_count"] == 1 else "Not measured")
                 ),
-                "[Literature] Biodegradability": lit["biodegradability"],
-                "[Literature] Expected in ~7 Days": lit["expected_7day"],
-                "[Literature] Full Timeframe": lit["long_term_timeframe"],
+                "Biodegradability (Literature)": lit["biodegradability"],
+                "Expected in ~7 Days (Literature)": lit["expected_7day"],
+                "Full Timeframe (Literature)": lit["long_term_timeframe"],
             }
         )
     st.dataframe(pd.DataFrame(table_rows), width="stretch", hide_index=True)

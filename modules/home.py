@@ -13,8 +13,14 @@ from utils.analytics import (
     compute_experiment_status,
     get_biodegradation_status_text,
 )
-from utils.constants import MATERIALS, MATERIAL_COLORS
-from utils.ui import render_html, render_page_hero, render_section_header
+from utils.constants import MATERIALS, MATERIAL_COLORS, REFERENCE_PHOTOS
+from utils.database import resolve_photo_path
+from utils.ui import (
+    render_html,
+    render_page_hero,
+    render_reference_photo,
+    render_section_header,
+)
 
 
 def render_home(
@@ -153,7 +159,7 @@ def render_home(
                 )
             else:
                 badge = (
-                    f'<span class="bt-badge bt-badge-demo">DEMO: {s["count"]} Day(s)</span>'
+                    f'<span class="bt-badge bt-badge-sample">{s["count"]} Day(s)</span>'
                     if demo_mode
                     else f'<span class="bt-badge bt-badge-exp">{s["count"]} Record(s) Logged</span>'
                 )
@@ -194,6 +200,34 @@ def render_home(
                 </div>
                 """
             )
+
+            # Display actual uploaded photo only in Actual Experiment Mode when available;
+            # otherwise display clearly labelled local reference material photograph.
+            mat_photos = (
+                photos_df[photos_df["material"] == mat]
+                if (not demo_mode and not photos_df.empty)
+                else pd.DataFrame()
+            )
+            shown_actual = False
+            if not mat_photos.empty:
+                latest_p = mat_photos.sort_values("day_number").iloc[-1]
+                actual_path = resolve_photo_path(str(latest_p["file_path"]))
+                if actual_path.exists():
+                    with st.container(border=True):
+                        st.image(str(actual_path), width="stretch")
+                        st.caption(
+                            f"Actual Experiment Photo — Day {int(latest_p['day_number'])} ({latest_p['observation_date']})"
+                        )
+                    shown_actual = True
+
+            if not shown_actual:
+                ref = REFERENCE_PHOTOS[mat][0]
+                with st.container(border=True):
+                    render_reference_photo(
+                        ref["filename"],
+                        ref["caption"],
+                        tag="Material Reference (Not Experimental Capture)",
+                    )
 
     if obs_df.empty and not demo_mode:
         st.info(

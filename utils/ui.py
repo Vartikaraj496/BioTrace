@@ -7,6 +7,33 @@ from pathlib import Path
 import streamlit as st
 
 ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
+REF_PHOTOS_DIR = ASSETS_DIR / "photos"
+
+
+def resolve_reference_photo(filename: str) -> Path:
+    """Resolve a local reference photograph path inside assets/photos/."""
+    return REF_PHOTOS_DIR / filename
+
+
+def render_reference_photo(
+    filename: str,
+    caption: str,
+    tag: str = "Reference Photo",
+) -> None:
+    """Display a genuine local reference photograph with consistent framing, or a clean placeholder if missing."""
+    photo_path = resolve_reference_photo(filename)
+    if photo_path.exists() and photo_path.is_file():
+        st.image(str(photo_path), width="stretch")
+        st.caption(f"{tag} — {caption}")
+    else:
+        render_html(
+            f"""
+            <div class="bt-ref-photo-card" style="text-align:center;padding:1.4rem 0.75rem;color:#64748B;">
+                <div style="font-size:0.85rem;font-weight:600;margin-bottom:0.2rem;">Photo Placeholder</div>
+                <div style="font-size:0.78rem;">{html.escape(caption)}</div>
+            </div>
+            """
+        )
 
 
 def render_html(raw_html: str) -> None:
@@ -55,9 +82,9 @@ def render_page_hero(
     if badge_text:
         badges.append(f'<span class="bt-badge bt-badge-exp">{html.escape(badge_text)}</span>')
     if demo_mode:
-        badges.append('<span class="bt-badge bt-badge-demo">DEMONSTRATION DATA (ILLUSTRATIVE)</span>')
+        badges.append('<span class="bt-badge bt-badge-sample">Sample Dataset</span>')
     else:
-        badges.append('<span class="bt-badge bt-badge-exp">ACTUAL EXPERIMENT MODE</span>')
+        badges.append('<span class="bt-badge bt-badge-exp">Actual Experiment</span>')
 
     badge_html = (
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0.5rem;">'

@@ -48,7 +48,7 @@ def render_analytics(
 
     summaries = compute_all_summaries(obs_df)
     duration_days = max(7, int(config.get("duration_days") or 7))
-    data_tag = " [Illustrative Demo Data]" if demo_mode else ""
+    data_tag = ""
 
     # 1. Day-wise observation comparison + 2. Material-wise comparison chart
     c1, c2 = st.columns(2)
@@ -201,17 +201,9 @@ def render_analytics(
             st.plotly_chart(fig_tl, width="stretch")
 
     # 5. Mass Change Over Seven Days & 6. Percentage Mass Change Graph
-    mass_header = (
-        "5. Mass Change & Percentage Mass Change (Illustrative Demo Mass Data)"
-        if demo_mode
-        else "5. Mass Change & Percentage Mass Change Analysis"
-    )
-    render_section_header(mass_header)
+    render_section_header("5. Mass Change & Percentage Mass Change Analysis")
     if demo_mode:
-        st.caption(
-            "DEMONSTRATION DATA: Mass curves below use explicitly labelled illustrative demo weights "
-            "to show expected 7-day gravimetric trends."
-        )
+        st.caption("Sample Dataset: Gravimetric mass trends across the 7-day observation window.")
 
     mass_df = (
         obs_df[obs_df["mass_grams"].notna()].sort_values(["day_number", "observation_date"])
@@ -311,12 +303,7 @@ def render_analytics(
             )
 
     # 7. Environmental Factor Analysis
-    env_heading = (
-        "6. Environmental Factor Graphs (Simulated / Demo Readings)"
-        if demo_mode
-        else "6. Environmental Factor Graphs"
-    )
-    render_section_header(env_heading)
+    render_section_header("6. Environmental Factor Graphs")
     if env_df.empty:
         st.info(
             "No environmental readings have been recorded yet. Add actual temperature, moisture, "

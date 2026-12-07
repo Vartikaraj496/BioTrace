@@ -7,6 +7,7 @@ Maintains strict physical separation between:
 
 from __future__ import annotations
 
+import shutil
 import sqlite3
 import uuid
 from datetime import datetime
@@ -14,7 +15,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import pandas as pd
-from PIL import Image, ImageDraw
 
 from utils.constants import (
     DEFAULT_CONFIG,
@@ -27,8 +27,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 UPLOADS_DIR = BASE_DIR / "uploads"
 DEMO_UPLOADS_DIR = BASE_DIR / "uploads_demo"
+REF_PHOTOS_DIR = BASE_DIR / "assets" / "photos"
 DB_PATH = DATA_DIR / "biotrace.db"
 DEMO_DB_PATH = DATA_DIR / "biotrace_demo.db"
+DEMO_SEED_VERSION = "2"
 
 
 def ensure_dirs() -> None:
@@ -59,9 +61,19 @@ def get_connection(demo_mode: bool = False) -> sqlite3.Connection:
     return conn
 
 
-def _create_schema(conn: sqlite3.Connection, default_cfg: Dict[str, str]) -> None:
+def _ensure_data_source_column(conn: sqlite3.Connection, table_name: str, default_source: str) -> None:
+    """Add data_source column to existing tables if upgrading from an older schema."""
+    cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({table_name})").fetchall()}
+    if "data_source" not in cols:
+        conn.execute(
+            f"ALTER TABLE {table_name} ADD COLUMN data_source TEXT NOT NULL DEFAULT '{default_source}'"
+        )
+
+
+def _create_schema(conn: sqlite3.Connection, default_cfg: Dict[str, str], demo_mode: bool = False) -> None:
+    default_source = "sample" if demo_mode else "actual"
     conn.executescript(
-        """
+        f"""
         CREATE TABLE IF NOT EXISTS experiment_config (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
@@ -79,6 +91,7 @@ def _create_schema(conn: sqlite3.Connection, default_cfg: Dict[str, str]) -> Non
             is_initial_mass INTEGER DEFAULT 0,
             change_level TEXT DEFAULT 'Not Assessed',
             remarks TEXT DEFAULT '',
+            data_source TEXT NOT NULL DEFAULT '{default_source}',
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL
         );
@@ -104,10 +117,13 @@ def _create_schema(conn: sqlite3.Connection, default_cfg: Dict[str, str]) -> Non
             microbial_activity TEXT DEFAULT '',
             soil_condition TEXT DEFAULT '',
             notes TEXT DEFAULT '',
+            data_source TEXT NOT NULL DEFAULT '{default_source}',
             created_at TEXT NOT NULL
         );
         """
     )
+    _ensure_data_source_column(conn, "observations", default_source)
+    _ensure_data_source_column(conn, "environmental_readings", default_source)
     for key, value in default_cfg.items():
         conn.execute(
             "INSERT OR IGNORE INTO experiment_config (key, value) VALUES (?, ?)",
@@ -115,69 +131,8 @@ def _create_schema(conn: sqlite3.Connection, default_cfg: Dict[str, str]) -> Non
         )
 
 
-def _generate_demo_sample_image(
-    filename: str,
-    material: str,
-    day: int,
-    summary_line: str,
-    bg_rgb: Tuple[int, int, int],
-    sample_rgb: Tuple[int, int, int],
-    degradation_stage: int,
-) -> Path:
-    """Create a clean, watermarked illustrative sample visual stored locally in uploads_demo/."""
-    ensure_dirs()
-    dest = DEMO_UPLOADS_DIR / filename
-    w, h = 640, 420
-    img = Image.new("RGB", (w, h), bg_rgb)
-    draw = ImageDraw.Draw(img)
-
-    # Frame & header bar
-    draw.rectangle([0, 0, w, 54], fill=(27, 67, 50))
-    draw.text((18, 16), f"BioTrace Illustrative Visual | {material} - Day {day}", fill=(255, 255, 255))
-
-    # Sample petri/soil tray representation
-    draw.rounded_rectangle([40, 76, w - 40, h - 76], radius=18, fill=(248, 250, 249), outline=(180, 200, 185), width=3)
-
-    if material == "Organic Waste":
-        # Soil bed + organic fragments progressively shrinking & darkening
-        draw.rounded_rectangle([65, 96, w - 65, h - 96], radius=14, fill=(118, 86, 62))
-        if degradation_stage == 1:
-            draw.rounded_rectangle([140, 145, 310, 265], radius=22, fill=(76, 154, 72), outline=(45, 106, 79), width=3)
-            draw.rounded_rectangle([335, 160, 495, 255], radius=20, fill=(230, 126, 34), outline=(168, 82, 15), width=3)
-        elif degradation_stage == 4:
-            draw.rounded_rectangle([165, 160, 295, 250], radius=18, fill=(104, 82, 52), outline=(72, 56, 36), width=2)
-            draw.rounded_rectangle([340, 175, 455, 245], radius=16, fill=(132, 92, 56), outline=(88, 60, 36), width=2)
-            # Fungal speckles
-            for px, py in [(195, 185), (215, 205), (240, 195), (370, 200), (395, 215)]:
-                draw.ellipse([px, py, px + 10, py + 10], fill=(242, 245, 240))
-        else:
-            for cx, cy, r in [(210, 195, 28), (290, 220, 22), (370, 205, 25), (425, 230, 16)]:
-                draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(64, 44, 30), outline=(42, 28, 18))
-    elif material == "Paper":
-        # Paper strip: crisp on Day 1, slight edge tint on Day 4/7
-        fill_c = (250, 247, 238) if degradation_stage == 1 else (238, 231, 214)
-        edge_c = (205, 194, 170) if degradation_stage == 1 else (168, 145, 112)
-        draw.rectangle([150, 125, 490, 285], fill=fill_c, outline=edge_c, width=4)
-        if degradation_stage >= 4:
-            draw.rectangle([150, 252, 220, 285], fill=(214, 198, 168))
-            draw.line([150, 125, 490, 125], fill=(168, 145, 112), width=3)
-    else:
-        # Plastic strip: smooth & unchanged across all 7 days
-        draw.rectangle([150, 125, 490, 285], fill=(226, 236, 244), outline=(100, 116, 139), width=3)
-        draw.line([175, 150, 240, 260], fill=(255, 255, 255), width=4)
-        draw.line([210, 145, 265, 240], fill=(241, 245, 249), width=2)
-
-    # Bottom caption & explicit watermark banner
-    draw.rectangle([0, h - 62, w, h], fill=(154, 52, 18))
-    draw.text((18, h - 52), summary_line[:75], fill=(255, 247, 237))
-    draw.text((18, h - 28), "DEMO / ILLUSTRATIVE SAMPLE IMAGE - NOT AN ACTUAL EXPERIMENT PHOTO", fill=(254, 215, 170))
-
-    img.save(dest, format="PNG")
-    return dest
-
-
 def _populate_demo_db() -> None:
-    """Seed data/biotrace_demo.db and uploads_demo/ with editable 7-day demonstration records."""
+    """Seed data/biotrace_demo.db and uploads_demo/ with editable 7-day sample records and genuine reference photos."""
     ensure_dirs()
     # Clear existing demo photos on disk first
     for f in DEMO_UPLOADS_DIR.iterdir():
@@ -189,7 +144,7 @@ def _populate_demo_db() -> None:
 
     now = datetime.now().isoformat(timespec="seconds")
     with get_connection(demo_mode=True) as conn:
-        _create_schema(conn, DEMO_CONFIG)
+        _create_schema(conn, DEMO_CONFIG, demo_mode=True)
         conn.execute("DELETE FROM observation_photos")
         conn.execute("DELETE FROM observations")
         conn.execute("DELETE FROM environmental_readings")
@@ -203,6 +158,10 @@ def _populate_demo_db() -> None:
         conn.execute(
             "INSERT OR REPLACE INTO experiment_config (key, value) VALUES ('demo_state', 'populated')"
         )
+        conn.execute(
+            "INSERT OR REPLACE INTO experiment_config (key, value) VALUES ('demo_seed_version', ?)",
+            (DEMO_SEED_VERSION,),
+        )
 
         obs_id_map: Dict[Tuple[str, int], int] = {}
         for row in DEMO_OBSERVATIONS:
@@ -211,8 +170,8 @@ def _populate_demo_db() -> None:
                 INSERT INTO observations (
                     material, day_number, observation_date, colour_change,
                     texture_change, physical_appearance, mass_grams,
-                    is_initial_mass, change_level, remarks, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    is_initial_mass, change_level, remarks, data_source, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'sample', ?, ?)
                 """,
                 (
                     row["material"],
@@ -237,8 +196,8 @@ def _populate_demo_db() -> None:
                 INSERT INTO environmental_readings (
                     day_number, reading_date, material_scope, temperature_c,
                     moisture_pct, moisture_note, microbial_activity,
-                    soil_condition, notes, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    soil_condition, notes, data_source, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'sample', ?)
                 """,
                 (
                     int(er["day_number"]),
@@ -254,30 +213,33 @@ def _populate_demo_db() -> None:
                 ),
             )
 
-        # Generate illustrative sample visuals for Day 1, Day 4, Day 7 of each material
-        sample_specs = [
-            ("Organic Waste", 1, "demo_organic_d1.png", "Fresh peel baseline (50.0 g) prior to soil burial", (236, 245, 239), (76, 154, 72), 1),
-            ("Organic Waste", 4, "demo_organic_d4.png", "Mid-week softening, browning & white fungal mycelia (43.2 g)", (236, 245, 239), (104, 82, 52), 4),
-            ("Organic Waste", 7, "demo_organic_d7.png", "Day 7 partial disintegration & humic fragments (33.5 g)", (236, 245, 239), (64, 44, 30), 7),
-            ("Paper", 1, "demo_paper_d1.png", "Day 1 baseline dry uncoated paper strip (10.0 g)", (246, 244, 236), (250, 247, 238), 1),
-            ("Paper", 4, "demo_paper_d4.png", "Day 4 mild edge dampness; strip intact (10.1 g)", (246, 244, 236), (238, 231, 214), 4),
-            ("Paper", 7, "demo_paper_d7.png", "Day 7 minor edge tinting; structurally intact (9.7 g)", (246, 244, 236), (238, 231, 214), 7),
-            ("Plastic", 1, "demo_plastic_d1.png", "Day 1 baseline smooth polymer film strip (10.0 g)", (241, 245, 249), (226, 236, 244), 1),
-            ("Plastic", 4, "demo_plastic_d4.png", "Day 4 unchanged hydrophobic polymer surface (10.0 g)", (241, 245, 249), (226, 236, 244), 4),
-            ("Plastic", 7, "demo_plastic_d7.png", "Day 7 zero visible biodegradation (10.0 g)", (241, 245, 249), (226, 236, 244), 7),
+        # Link genuine local reference photographs (stored in assets/photos/) to sample observations
+        reference_photo_specs = [
+            ("Organic Waste", 1, "organic_banana_peel.jpg", "Reference photo: Real banana peel (fresh organic waste material)"),
+            ("Organic Waste", 2, "organic_veg_scraps.jpg", "Reference photo: Fresh vegetable and fruit scraps"),
+            ("Organic Waste", 4, "organic_compost_soil.jpg", "Reference photo: Organic scraps decomposing in compost soil"),
+            ("Organic Waste", 7, "organic_decomposing.jpg", "Reference photo: Decomposing banana peel in moist soil"),
+            ("Paper", 1, "paper_uncoated_strips.jpg", "Reference photo: Uncoated paper strips (baseline cellulosic material)"),
+            ("Paper", 4, "paper_moist_soil.jpg", "Reference photo: Uncoated paper fibre placed on moist soil"),
+            ("Paper", 7, "paper_texture.jpg", "Reference photo: Uncoated paper texture and surface creasing"),
+            ("Plastic", 1, "plastic_ldpe_film.jpg", "Reference photo: Conventional LDPE (04) plastic film material"),
+            ("Plastic", 4, "plastic_in_soil.jpg", "Reference photo: Polyethylene plastic film placed over soil"),
+            ("Plastic", 7, "plastic_clear_film.jpg", "Reference photo: Unchanged clear conventional polyethylene film"),
         ]
-        for mat, day, fname, cap, bg_c, sm_c, stage in sample_specs:
-            _generate_demo_sample_image(fname, mat, day, cap, bg_c, sm_c, stage)
+        for mat, day, src_name, cap in reference_photo_specs:
+            src_path = REF_PHOTOS_DIR / src_name
             obs_id = obs_id_map.get((mat, day))
-            if obs_id:
-                rel_p = str(Path("uploads_demo") / fname)
+            if obs_id and src_path.exists() and src_path.is_file():
+                dest_name = f"ref_{src_name}"
+                shutil.copy2(src_path, DEMO_UPLOADS_DIR / dest_name)
+                rel_p = str(Path("uploads_demo") / dest_name)
                 conn.execute(
                     """
                     INSERT INTO observation_photos (
                         observation_id, file_path, original_name, caption, uploaded_at
                     ) VALUES (?, ?, ?, ?, ?)
                     """,
-                    (obs_id, rel_p, fname, f"[DEMO SAMPLE] {cap}", now),
+                    (obs_id, rel_p, src_name, cap, now),
                 )
 
 
@@ -285,14 +247,17 @@ def init_db() -> None:
     """Initialize both Actual Experiment DB (empty/clean) and Demo DB (seeded once if uninitialized)."""
     ensure_dirs()
     with get_connection(demo_mode=False) as conn:
-        _create_schema(conn, DEFAULT_CONFIG)
+        _create_schema(conn, DEFAULT_CONFIG, demo_mode=False)
 
     with get_connection(demo_mode=True) as conn:
-        _create_schema(conn, DEMO_CONFIG)
+        _create_schema(conn, DEMO_CONFIG, demo_mode=True)
         row = conn.execute(
             "SELECT value FROM experiment_config WHERE key = 'demo_state'"
         ).fetchone()
-    if row is None:
+        ver_row = conn.execute(
+            "SELECT value FROM experiment_config WHERE key = 'demo_seed_version'"
+        ).fetchone()
+    if row is None or (row["value"] == "populated" and (ver_row is None or ver_row["value"] != DEMO_SEED_VERSION)):
         _populate_demo_db()
 
 
@@ -375,6 +340,7 @@ def get_observations_df(demo_mode: bool = False) -> pd.DataFrame:
         "is_initial_mass",
         "change_level",
         "remarks",
+        "data_source",
         "created_at",
         "updated_at",
     ]
@@ -404,14 +370,15 @@ def add_observation(
     """Insert a new observation record into the active database and return its ID."""
     init_db()
     now = datetime.now().isoformat(timespec="seconds")
+    data_source = "sample" if demo_mode else "actual"
     with get_connection(demo_mode=demo_mode) as conn:
         cur = conn.execute(
             """
             INSERT INTO observations (
                 material, day_number, observation_date, colour_change,
                 texture_change, physical_appearance, mass_grams,
-                is_initial_mass, change_level, remarks, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                is_initial_mass, change_level, remarks, data_source, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 material,
@@ -424,6 +391,7 @@ def add_observation(
                 1 if is_initial_mass else 0,
                 change_level,
                 remarks.strip(),
+                data_source,
                 now,
                 now,
             ),
@@ -630,6 +598,7 @@ def get_env_readings_df(demo_mode: bool = False) -> pd.DataFrame:
         "microbial_activity",
         "soil_condition",
         "notes",
+        "data_source",
         "created_at",
     ]
     init_db()
@@ -657,14 +626,15 @@ def add_env_reading(
     """Save an environmental reading into the active DB."""
     init_db()
     now = datetime.now().isoformat(timespec="seconds")
+    data_source = "sample" if demo_mode else "actual"
     with get_connection(demo_mode=demo_mode) as conn:
         cur = conn.execute(
             """
             INSERT INTO environmental_readings (
                 day_number, reading_date, material_scope, temperature_c,
                 moisture_pct, moisture_note, microbial_activity,
-                soil_condition, notes, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                soil_condition, notes, data_source, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 int(day_number),
@@ -676,6 +646,7 @@ def add_env_reading(
                 microbial_activity.strip(),
                 soil_condition.strip(),
                 notes.strip(),
+                data_source,
                 now,
             ),
         )

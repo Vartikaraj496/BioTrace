@@ -178,18 +178,9 @@ def render_setup(
                 st.rerun()
 
     # Environmental Readings Entry, Edit & Log
-    env_title = (
-        "Environmental Factor Readings (Illustrative Simulated Demo Readings)"
-        if demo_mode
-        else "Environmental Factor Readings (Actual Measured Readings Only)"
-    )
-    render_section_header(env_title)
+    render_section_header("Environmental Factor Readings")
     if demo_mode:
-        st.markdown(
-            '<span class="bt-badge bt-badge-demo">SIMULATED / ILLUSTRATIVE DEMO READINGS</span> '
-            "<span style='font-size:0.88rem;color:#475569;'>All readings below are editable illustrative values stored in the isolated demo database.</span>",
-            unsafe_allow_html=True,
-        )
+        st.caption("Sample Dataset: Editable 7-day environmental readings stored separately from actual experimental records.")
     else:
         st.caption(
             "Enter temperature, moisture, microbial activity, and soil condition readings only when actually measured or observed. "
@@ -263,7 +254,11 @@ def render_setup(
         st.info("No environmental readings have been entered yet. Add readings above whenever measurements are available.")
     else:
         display_env = env_df.copy()
-        display_env["Source"] = "Simulated / Demo" if demo_mode else "Actual Measured"
+        display_env["notes"] = (
+            display_env["notes"]
+            .fillna("")
+            .str.replace(r"^\[DEMO\s*/\s*SIMULATED\]\s*", "", regex=True)
+        )
         display_env = display_env.rename(
             columns={
                 "id": "ID",
@@ -282,7 +277,6 @@ def render_setup(
             c
             for c in [
                 "ID",
-                "Source",
                 "Day",
                 "Date",
                 "Scope",

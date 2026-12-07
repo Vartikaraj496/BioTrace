@@ -141,11 +141,10 @@ def compute_experiment_status(
     """Derive honest current experiment status solely from active metadata and observations."""
     duration = int(config.get("duration_days") or 7)
     start_date = (config.get("start_date") or "").strip()
-    prefix = "[DEMO] " if demo_mode else ""
-
+    prefix = ""
     if obs_df.empty:
         if demo_mode:
-            return "[DEMO] Cleared — Click 'Load Demonstration Data' in Sidebar"
+            return "Sample Dataset Cleared — Click 'Load Demo' in Sidebar"
         if not start_date:
             return "Awaiting Setup & Baseline Observations"
         return "Setup Saved — No Observations Recorded Yet"
@@ -164,7 +163,7 @@ def get_biodegradation_status_text(summary: Dict[str, Any], demo_mode: bool = Fa
 
     level = summary["latest_change_level"]
     pct = summary["mass_change_pct"]
-    data_kind = "Illustrative demo data" if demo_mode else "Recorded observation"
+    data_kind = "Sample dataset" if demo_mode else "Recorded observation"
 
     parts: List[str] = []
     if level == "No Visible Change":

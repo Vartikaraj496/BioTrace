@@ -20,9 +20,16 @@ from utils.constants import (
     LITERATURE_REFERENCES,
     MATERIALS,
     MATERIAL_COLORS,
+    REFERENCE_PHOTOS,
 )
+from utils.database import resolve_photo_path
 from utils.export import generate_pdf_report, observations_to_csv_bytes
-from utils.ui import render_html, render_page_hero, render_section_header
+from utils.ui import (
+    render_html,
+    render_page_hero,
+    render_reference_photo,
+    render_section_header,
+)
 
 
 def render_results(
@@ -47,7 +54,7 @@ def render_results(
     summaries = compute_all_summaries(obs_df)
     status_text = compute_experiment_status(config, obs_df, demo_mode=demo_mode)
     dataset_label = (
-        "7-Day Demonstration Dataset (Illustrative)"
+        "Sample Dataset (7-Day)"
         if demo_mode
         else "Actual Recorded Experiment"
     )
@@ -73,10 +80,8 @@ def render_results(
             width="stretch",
         )
 
-    # 1. Summary of the 7-Day Demonstration / Experiment
-    render_section_header(
-        "1. Summary of the Seven-Day Demonstration" if demo_mode else "1. Summary of Experiment"
-    )
+    # 1. Summary of the 7-Day Study / Experiment
+    render_section_header("1. Summary of Experiment")
     render_html(
         f"""
         <div class="bt-card">
@@ -139,6 +144,36 @@ def render_results(
                 """
             )
 
+            # Display actual uploaded photo only in Actual Experiment Mode when present;
+            # otherwise show clearly labelled local reference material photograph.
+            mat_photos = (
+                photos_df[photos_df["material"] == mat]
+                if (not demo_mode and not photos_df.empty)
+                else pd.DataFrame()
+            )
+            shown_actual = False
+            if not mat_photos.empty:
+                latest_p = mat_photos.sort_values("day_number").iloc[-1]
+                actual_path = resolve_photo_path(str(latest_p["file_path"]))
+                if actual_path.exists():
+                    with st.container(border=True):
+                        st.image(str(actual_path), width="stretch")
+                        st.caption(
+                            f"Actual Experiment Photo — Day {int(latest_p['day_number'])} ({latest_p['observation_date']})"
+                        )
+                    shown_actual = True
+
+            if not shown_actual:
+                refs = REFERENCE_PHOTOS.get(mat, [])
+                if refs:
+                    ref_item = refs[-1]
+                    with st.container(border=True):
+                        render_reference_photo(
+                            ref_item["filename"],
+                            ref_item["caption"],
+                            tag="Material Reference (Not Experimental Capture)",
+                        )
+
     # 3. Graphical Comparisons
     render_section_header("3. Graphical Comparisons")
     if obs_df.empty:
@@ -157,7 +192,7 @@ def render_results(
                     markers=True,
                     color_discrete_map=MATERIAL_COLORS,
                     hover_data=["observation_date", "change_level", "physical_appearance"],
-                    title="Physical Change Progression Over 7 Days" + (" [Demo Data]" if demo_mode else ""),
+                    title="Physical Change Progression Over 7 Days",
                 )
                 fig_res.update_xaxes(dtick=1, title="Observation Day")
                 fig_res.update_yaxes(
@@ -189,7 +224,7 @@ def render_results(
                     color="Material",
                     color_discrete_map=MATERIAL_COLORS,
                     text="Mass Reduction (%)",
-                    title="Measured Mass Reduction (%) Comparison" + (" [Illustrative Demo]" if demo_mode else ""),
+                    title="Measured Mass Reduction (%) Comparison",
                 )
                 fig_pct.update_traces(texttemplate="%{text:.2f}%", textposition="outside")
                 fig_pct.update_layout(
@@ -248,7 +283,7 @@ def render_results(
                     env_bits.append(f"moisture {m_vals.min():.1f}–{m_vals.max():.1f}%")
                 if env_bits:
                     highlights.append(
-                        f"- **Environmental Conditions ({'Simulated Demo' if demo_mode else 'Measured'}):** "
+                        f"- **Environmental Conditions ({'Sample Dataset' if demo_mode else 'Measured'}):** "
                         f"{', '.join(env_bits)} across {len(env_df)} reading(s)."
                     )
             st.markdown("\n".join(highlights))
@@ -288,9 +323,9 @@ def render_results(
         recorded_mats = [m for m in MATERIALS if summaries[m]["count"] > 0]
         missing_mats = [m for m in MATERIALS if summaries[m]["count"] == 0]
         header_note = (
-            "<strong>[BASED ON ILLUSTRATIVE 7-DAY DEMONSTRATION DATA]</strong>"
+            "<strong>Sample Dataset Summary:</strong>"
             if demo_mode
-            else "<strong>[BASED ON ACTUAL RECORDED OBSERVATIONS]</strong>"
+            else "<strong>Experimental Conclusion:</strong>"
         )
         conclusion_parts = [
             f"<div style='margin-bottom:0.4rem;'>{header_note} Across <strong>{len(obs_df)} observation(s)</strong> covering {', '.join(recorded_mats)}:</div>"

@@ -8,6 +8,77 @@ MATERIAL_COLORS = {
     "Organic Waste": "#2D6A4F",  # Deep forest green
 }
 
+# Curated genuine real-world photographs stored locally under assets/photos/ for offline use.
+# These are reference material photographs (NOT captures from the user's actual experiment).
+REFERENCE_PHOTOS = {
+    "Organic Waste": [
+        {
+            "filename": "organic_banana_peel.jpg",
+            "stage": "Fresh Material",
+            "caption": "Reference photo: Real banana peel (fresh organic material)",
+            "source": "Wikimedia Commons (CC BY-SA 4.0)",
+        },
+        {
+            "filename": "organic_veg_scraps.jpg",
+            "stage": "Fruit & Vegetable Scraps",
+            "caption": "Reference photo: Vegetable and fruit scraps prior to soil breakdown",
+            "source": "Wikimedia Commons (CC BY-SA 4.0)",
+        },
+        {
+            "filename": "organic_compost_soil.jpg",
+            "stage": "Composting in Soil",
+            "caption": "Reference photo: Organic scraps placed in soil undergoing active composting",
+            "source": "Wikimedia Commons (CC BY 2.0)",
+        },
+        {
+            "filename": "organic_decomposing.jpg",
+            "stage": "Decomposition Stage",
+            "caption": "Reference photo: Real decomposing banana peel on moist soil",
+            "source": "Wikimedia Commons (CC BY-SA 3.0)",
+        },
+    ],
+    "Paper": [
+        {
+            "filename": "paper_uncoated_strips.jpg",
+            "stage": "Uncoated Paper Strips",
+            "caption": "Reference photo: Uncoated paper strips (cellulosic baseline)",
+            "source": "Wikimedia Commons (CC BY 2.0)",
+        },
+        {
+            "filename": "paper_moist_soil.jpg",
+            "stage": "On Moist Soil",
+            "caption": "Reference photo: Uncoated paper fibre placed on moist soil",
+            "source": "Wikimedia Commons (CC BY 2.0)",
+        },
+        {
+            "filename": "paper_texture.jpg",
+            "stage": "Texture & Physical Change",
+            "caption": "Reference photo: Uncoated kraft paper texture and surface creasing",
+            "source": "Wikimedia Commons (CC BY 2.0)",
+        },
+    ],
+    "Plastic": [
+        {
+            "filename": "plastic_ldpe_film.jpg",
+            "stage": "LDPE Film",
+            "caption": "Reference photo: Conventional LDPE (04) plastic film material",
+            "source": "Wikimedia Commons (CC BY-SA 4.0)",
+        },
+        {
+            "filename": "plastic_in_soil.jpg",
+            "stage": "Plastic in Soil",
+            "caption": "Reference photo: Polyethylene plastic film placed over soil",
+            "source": "Wikimedia Commons / USDA (Public Domain)",
+        },
+        {
+            "filename": "plastic_clear_film.jpg",
+            "stage": "Unchanged Polymer",
+            "caption": "Reference photo: Unchanged clear conventional polyethylene film",
+            "source": "Wikimedia Commons (Public Domain)",
+        },
+    ],
+}
+
 CHANGE_LEVELS = [
     "Not Assessed",
     "No Visible Change",
@@ -167,14 +238,14 @@ SDG_CONNECTIONS = [
 DEMO_CONFIG = {
     **DEFAULT_CONFIG,
     "start_date": "2026-12-01",
-    "location": "College EVS Garden Plot (Illustrative Demo)",
-    "soil_type": "Moist Garden Loamy Soil, ~10 cm burial depth for organic sample (Illustrative Demo)",
-    "container_setup": "3 labelled test setups: buried Organic Waste + monitored Paper & Plastic samples (Illustrative Demo)",
-    "paper_setup_note": "[DEMO DATA] Uncoated paper strip kept under ambient/damp exposure conditions.",
-    "plastic_setup_note": "[DEMO DATA] Conventional LDPE plastic strip monitored under identical 7-day window.",
-    "organic_setup_note": "[DEMO DATA] Vegetable/fruit peel scraps buried in moist loamy soil for 7 days.",
-    "researcher_names": "EVS Project Team (Demo Dataset)",
-    "institution": "Department of Environmental Studies (Demo Mode)",
+    "location": "College EVS Garden Plot",
+    "soil_type": "Moist Garden Loamy Soil, ~10 cm burial depth for organic sample",
+    "container_setup": "3 labelled test setups: buried Organic Waste + monitored Paper & Plastic samples",
+    "paper_setup_note": "Uncoated paper strip kept under ambient/damp exposure conditions.",
+    "plastic_setup_note": "Conventional LDPE plastic strip monitored under identical 7-day window.",
+    "organic_setup_note": "Vegetable/fruit peel scraps buried in moist loamy soil for 7 days.",
+    "researcher_names": "EVS Project Team",
+    "institution": "Department of Environmental Studies",
 }
 
 DEMO_OBSERVATIONS = [
@@ -189,7 +260,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 50.0,
         "is_initial_mass": 1,
         "change_level": "No Visible Change",
-        "remarks": "[DEMO DATA] Baseline Day 1 measurement prior to burial in loamy soil.",
+        "remarks": "Baseline Day 1 measurement prior to burial in loamy soil.",
     },
     {
         "material": "Organic Waste",
@@ -201,7 +272,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 48.8,
         "is_initial_mass": 0,
         "change_level": "Slight / Surface Change",
-        "remarks": "[DEMO DATA] Early moisture equilibration and minor edge softening.",
+        "remarks": "Early moisture equilibration and minor edge softening.",
     },
     {
         "material": "Organic Waste",
@@ -213,7 +284,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 46.5,
         "is_initial_mass": 0,
         "change_level": "Slight / Surface Change",
-        "remarks": "[DEMO DATA] Initial microbial softening and browning observed.",
+        "remarks": "Initial microbial softening and browning observed.",
     },
     {
         "material": "Organic Waste",
@@ -225,7 +296,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 43.2,
         "is_initial_mass": 0,
         "change_level": "Moderate Change",
-        "remarks": "[DEMO DATA] Visible fungal mycelia indicating active soil microbial colonization.",
+        "remarks": "Visible fungal mycelia indicating active soil microbial colonization.",
     },
     {
         "material": "Organic Waste",
@@ -237,7 +308,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 39.8,
         "is_initial_mass": 0,
         "change_level": "Moderate Change",
-        "remarks": "[DEMO DATA] Continued enzymatic softening and tissue collapse.",
+        "remarks": "Continued enzymatic softening and tissue collapse.",
     },
     {
         "material": "Organic Waste",
@@ -249,7 +320,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 36.4,
         "is_initial_mass": 0,
         "change_level": "Significant Breakdown",
-        "remarks": "[DEMO DATA] Strong physical disintegration; soil-organic boundary blurring.",
+        "remarks": "Strong physical disintegration; soil-organic boundary blurring.",
     },
     {
         "material": "Organic Waste",
@@ -261,7 +332,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 33.5,
         "is_initial_mass": 0,
         "change_level": "Significant Breakdown",
-        "remarks": "[DEMO DATA] ~33% illustrative mass loss over 7 days (partial decomposition + moisture loss; full humification requires weeks).",
+        "remarks": "~33% illustrative mass loss over 7 days (partial decomposition + moisture loss; full humification requires weeks).",
     },
     # --- PAPER (Days 1 to 7): Limited physical changes ---
     {
@@ -274,7 +345,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 10.0,
         "is_initial_mass": 1,
         "change_level": "No Visible Change",
-        "remarks": "[DEMO DATA] Baseline Day 1 measurement.",
+        "remarks": "Baseline Day 1 measurement.",
     },
     {
         "material": "Paper",
@@ -286,7 +357,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 10.0,
         "is_initial_mass": 0,
         "change_level": "No Visible Change",
-        "remarks": "[DEMO DATA] Negligible change after 48 hours.",
+        "remarks": "Negligible change after 48 hours.",
     },
     {
         "material": "Paper",
@@ -298,7 +369,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 9.9,
         "is_initial_mass": 0,
         "change_level": "No Visible Change",
-        "remarks": "[DEMO DATA] Minor moisture response only.",
+        "remarks": "Minor moisture response only.",
     },
     {
         "material": "Paper",
@@ -310,7 +381,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 10.1,
         "is_initial_mass": 0,
         "change_level": "Slight / Surface Change",
-        "remarks": "[DEMO DATA] Slight mass uptick (+0.1 g) reflects ambient moisture absorption, not mass generation.",
+        "remarks": "Slight mass uptick (+0.1 g) reflects ambient moisture absorption, not mass generation.",
     },
     {
         "material": "Paper",
@@ -322,7 +393,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 9.9,
         "is_initial_mass": 0,
         "change_level": "Slight / Surface Change",
-        "remarks": "[DEMO DATA] Very limited surface weathering.",
+        "remarks": "Very limited surface weathering.",
     },
     {
         "material": "Paper",
@@ -334,7 +405,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 9.8,
         "is_initial_mass": 0,
         "change_level": "Slight / Surface Change",
-        "remarks": "[DEMO DATA] Cellulose structure largely intact.",
+        "remarks": "Cellulose structure largely intact.",
     },
     {
         "material": "Paper",
@@ -346,7 +417,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 9.7,
         "is_initial_mass": 0,
         "change_level": "Slight / Surface Change",
-        "remarks": "[DEMO DATA] ~3% minor mass change; demonstrates that paper requires multi-week moist burial for true biodegradation.",
+        "remarks": "~3% minor mass change; demonstrates that paper requires multi-week moist burial for true biodegradation.",
     },
     # --- PLASTIC (Days 1 to 7): Little to no significant visible change ---
     {
@@ -359,7 +430,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 10.0,
         "is_initial_mass": 1,
         "change_level": "No Visible Change",
-        "remarks": "[DEMO DATA] Baseline Day 1 measurement.",
+        "remarks": "Baseline Day 1 measurement.",
     },
     {
         "material": "Plastic",
@@ -371,7 +442,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 10.0,
         "is_initial_mass": 0,
         "change_level": "No Visible Change",
-        "remarks": "[DEMO DATA] No visible change.",
+        "remarks": "No visible change.",
     },
     {
         "material": "Plastic",
@@ -383,7 +454,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 10.0,
         "is_initial_mass": 0,
         "change_level": "No Visible Change",
-        "remarks": "[DEMO DATA] Polymer surface remains unaffected.",
+        "remarks": "Polymer surface remains unaffected.",
     },
     {
         "material": "Plastic",
@@ -395,7 +466,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 10.0,
         "is_initial_mass": 0,
         "change_level": "No Visible Change",
-        "remarks": "[DEMO DATA] Hydrophobic surface resists biological attack.",
+        "remarks": "Hydrophobic surface resists biological attack.",
     },
     {
         "material": "Plastic",
@@ -407,7 +478,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 10.0,
         "is_initial_mass": 0,
         "change_level": "No Visible Change",
-        "remarks": "[DEMO DATA] Zero visible degradation.",
+        "remarks": "Zero visible degradation.",
     },
     {
         "material": "Plastic",
@@ -419,7 +490,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 10.0,
         "is_initial_mass": 0,
         "change_level": "No Visible Change",
-        "remarks": "[DEMO DATA] No structural or mass change detected.",
+        "remarks": "No structural or mass change detected.",
     },
     {
         "material": "Plastic",
@@ -431,7 +502,7 @@ DEMO_OBSERVATIONS = [
         "mass_grams": 10.0,
         "is_initial_mass": 0,
         "change_level": "No Visible Change",
-        "remarks": "[DEMO DATA] Confirms high short-term environmental persistence of conventional plastics.",
+        "remarks": "Confirms high short-term environmental persistence of conventional plastics.",
     },
 ]
 
@@ -445,7 +516,7 @@ DEMO_ENV_READINGS = [
         "moisture_note": "Moist garden loam",
         "microbial_activity": "Baseline soil flora expected (no visible colonies yet)",
         "soil_condition": "Loose, well-aerated loamy soil",
-        "notes": "[DEMO / SIMULATED] Day 1 baseline environmental conditions recorded.",
+        "notes": "Day 1 baseline environmental conditions recorded.",
     },
     {
         "day_number": 2,
@@ -456,7 +527,7 @@ DEMO_ENV_READINGS = [
         "moisture_note": "Moderately moist",
         "microbial_activity": "Early microbial acclimation around buried organic waste",
         "soil_condition": "Loose loam retaining initial moisture",
-        "notes": "[DEMO / SIMULATED] Stable mild daytime temperature.",
+        "notes": "Stable mild daytime temperature.",
     },
     {
         "day_number": 3,
@@ -467,7 +538,7 @@ DEMO_ENV_READINGS = [
         "moisture_note": "Damp soil around organic sample",
         "microbial_activity": "Early bacterial/fungal softening on organic margins",
         "soil_condition": "Dark, moist, crumbly soil",
-        "notes": "[DEMO / SIMULATED] Moisture released from fresh organic tissues slightly increased local dampness.",
+        "notes": "Moisture released from fresh organic tissues slightly increased local dampness.",
     },
     {
         "day_number": 4,
@@ -478,7 +549,7 @@ DEMO_ENV_READINGS = [
         "moisture_note": "Moist and humid micro-environment",
         "microbial_activity": "Fine white fungal hyphae visible near buried peels",
         "soil_condition": "Slightly warmer aerated loam",
-        "notes": "[DEMO / SIMULATED] Peak mid-week microbial colonization observed.",
+        "notes": "Peak mid-week microbial colonization observed.",
     },
     {
         "day_number": 5,
@@ -489,7 +560,7 @@ DEMO_ENV_READINGS = [
         "moisture_note": "Moist to touch",
         "microbial_activity": "Active fungal patches on organic waste; none on plastic",
         "soil_condition": "Friable soil with mild earthy smell",
-        "notes": "[DEMO / SIMULATED] Ambient humidity remained favourable for soil microbes.",
+        "notes": "Ambient humidity remained favourable for soil microbes.",
     },
     {
         "day_number": 6,
@@ -500,7 +571,7 @@ DEMO_ENV_READINGS = [
         "moisture_note": "Moderately moist",
         "microbial_activity": "Sustained microbial decomposition & small soil detritivores",
         "soil_condition": "Darker humic tint immediately around organic sample",
-        "notes": "[DEMO / SIMULATED] Slight natural drying towards Day 6.",
+        "notes": "Slight natural drying towards Day 6.",
     },
     {
         "day_number": 7,
@@ -511,6 +582,6 @@ DEMO_ENV_READINGS = [
         "moisture_note": "Slightly damp loam",
         "microbial_activity": "Visible colonization on organic remnants; minimal on paper; absent on plastic",
         "soil_condition": "Aerated, crumbly garden loam",
-        "notes": "[DEMO / SIMULATED] Day 7 final environmental reading.",
+        "notes": "Day 7 final environmental reading.",
     },
 ]

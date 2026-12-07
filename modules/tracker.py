@@ -9,7 +9,7 @@ from typing import Dict
 import pandas as pd
 import streamlit as st
 
-from utils.constants import CHANGE_LEVELS, MATERIALS
+from utils.constants import CHANGE_LEVELS, MATERIALS, REFERENCE_PHOTOS
 from utils.database import (
     add_observation,
     delete_observation,
@@ -19,7 +19,12 @@ from utils.database import (
     save_uploaded_photo,
     update_observation,
 )
-from utils.ui import render_html, render_page_hero, render_section_header
+from utils.ui import (
+    render_html,
+    render_page_hero,
+    render_reference_photo,
+    render_section_header,
+)
 
 
 def render_tracker(
@@ -186,10 +191,16 @@ def render_tracker(
                         st.rerun()
 
     # 3. Search, Filter & Organised Table
-    log_title = (
-        "Saved Observations Log (DEMONSTRATION DATA)" if demo_mode else "Saved Observations Log"
-    )
-    render_section_header(log_title)
+    render_section_header("Saved Observations Log")
+    if demo_mode:
+        render_html(
+            """
+            <div style="display:flex;align-items:center;gap:8px;margin:-0.25rem 0 0.65rem 0;">
+                <span class="bt-badge bt-badge-sample">Sample Dataset</span>
+                <span style="font-size:0.84rem;color:#475569;">Showing isolated 7-day sample observations (fully editable; separate from actual experimental records).</span>
+            </div>
+            """
+        )
 
     if obs_df.empty:
         st.info(
@@ -231,7 +242,11 @@ def render_tracker(
             st.warning("No observations match the selected filters.")
         else:
             disp = filtered.copy()
-            disp["Data Type"] = "DEMO / ILLUSTRATIVE" if demo_mode else "Actual Recorded"
+            disp["remarks"] = (
+                disp["remarks"]
+                .fillna("")
+                .str.replace(r"^\[DEMO\s+DATA\]\s*", "", regex=True)
+            )
             disp["Mass (g)"] = disp["mass_grams"].apply(lambda v: f"{v:.2f}" if pd.notna(v) else "—")
             disp["Baseline?"] = disp["is_initial_mass"].apply(lambda v: "Yes" if v == 1 else "No")
             disp = disp.rename(
@@ -249,7 +264,6 @@ def render_tracker(
             )
             cols_to_show = [
                 "ID",
-                "Data Type",
                 "Day",
                 "Date",
                 "Material",
@@ -389,11 +403,16 @@ def render_tracker(
 
     # 5. Photo Gallery (with Replace & Remove support in Demo Mode & Actual Mode)
     gallery_title = (
-        "Illustration & Photo Gallery (DEMO SAMPLE IMAGES)"
+        "Reference & Sample Photo Gallery"
         if demo_mode
         else "Experimental Photo Gallery"
     )
     render_section_header(gallery_title)
+    if demo_mode and not photos_df.empty:
+        st.caption(
+            "Photographs shown here are genuine reference material photographs illustrating organic waste, "
+            "uncoated paper, and LDPE plastic—not captures from an actual experimental trial."
+        )
     if photos_df.empty:
         st.info(
             "No photographs uploaded yet. Attach photos when adding or editing an observation above."
@@ -422,25 +441,30 @@ def render_tracker(
             for idx, (_, p) in enumerate(g_df.iterrows()):
                 img_path = resolve_photo_path(str(p["file_path"]))
                 pid = int(p["photo_id"])
+                cap_str = str(p.get("caption") or "").strip()
+                is_ref_photo = (
+                    "ref_" in str(p["file_path"])
+                    or cap_str.lower().startswith("reference photo")
+                )
                 with cols[idx % 3]:
                     with st.container(border=True):
                         if img_path.exists():
                             st.image(str(img_path), width="stretch")
                         else:
-                            st.warning("Image file missing on disk.")
+                            st.info("Reference photo placeholder — attach a photograph below.")
                         badge_line = (
-                            '<span class="bt-badge bt-badge-demo">DEMO SAMPLE</span> '
-                            if demo_mode
+                            '<span class="bt-badge bt-badge-sample">Reference Photo</span> '
+                            if is_ref_photo
                             else ""
                         )
                         st.markdown(
                             f"{badge_line}**{p['material']} — Day {int(p['day_number'])}** ({p['observation_date']})",
                             unsafe_allow_html=True,
                         )
-                        if str(p.get("caption") or "").strip():
-                            st.caption(p["caption"])
+                        if cap_str:
+                            st.caption(cap_str)
                         elif str(p.get("remarks") or "").strip():
-                            st.caption(p["remarks"])
+                            st.caption(str(p["remarks"]).replace("[DEMO DATA] ", ""))
 
                         if not presentation_mode:
                             with st.expander("Replace / Remove Photo"):
@@ -472,3 +496,21 @@ def render_tracker(
                                     if st.button("Remove", key=f"del_photo_{pid}"):
                                         delete_photo(pid, demo_mode=demo_mode)
                                         st.rerun()
+
+    if not demo_mode:
+        with st.expander("📷 Reference Material Photographs (Identification Guide Only)"):
+            st.caption(
+                "These local reference photographs illustrate typical material appearance and soil interaction. "
+                "They are not photographs taken during your actual experiment."
+            )
+            for mat in MATERIALS:
+                st.markdown(f"**{mat}**")
+                refs = REFERENCE_PHOTOS.get(mat, [])
+                r_cols = st.columns(len(refs))
+                for r_idx, ref_item in enumerate(refs):
+                    with r_cols[r_idx]:
+                        render_reference_photo(
+                            ref_item["filename"],
+                            ref_item["caption"],
+                            tag=ref_item["stage"],
+                        )

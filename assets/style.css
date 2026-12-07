@@ -167,6 +167,30 @@ section[data-testid="stSidebar"] .stRadio > div > label:hover {
     border: 1px solid #FCA5A5;
 }
 
+.bt-badge-sample {
+    background-color: rgba(230, 242, 234, 0.9);
+    color: #2D6A4F;
+    border: 1px solid #B7E4C7;
+    font-size: 0.7rem;
+    padding: 0.14rem 0.52rem;
+    font-weight: 600;
+}
+
+.bt-ref-photo-card {
+    background-color: #F8FBF9;
+    border: 1px solid #DCE7DF;
+    border-radius: 10px;
+    padding: 0.55rem;
+    margin-bottom: 0.65rem;
+}
+
+.bt-ref-photo-caption {
+    font-size: 0.76rem;
+    color: #475569;
+    margin-top: 0.35rem;
+    line-height: 1.35;
+}
+
 /* Demo Banner */
 .bt-demo-banner {
     background-color: #FFF7ED;

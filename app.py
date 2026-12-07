@@ -47,7 +47,7 @@ NAV_MODULES = [
     "📑 Results & Conclusion",
 ]
 
-MODE_DEMO = "🧪 Demo Mode (Illustrative)"
+MODE_DEMO = "🧪 Sample Dataset (Demo)"
 MODE_ACTUAL = "🔬 Actual Experiment Mode"
 
 
@@ -93,15 +93,15 @@ def main() -> None:
         st.session_state["presentation_mode"] = presentation_mode
 
         st.markdown("---")
-        st.markdown("### Demo Data Management")
+        st.markdown("### Data Source")
         if st.session_state["demo_mode"]:
             st.markdown(
-                '<span class="bt-badge bt-badge-demo">DEMONSTRATION DATA ACTIVE</span>',
+                '<span class="bt-badge bt-badge-sample">Sample Dataset</span>',
                 unsafe_allow_html=True,
             )
         else:
             st.markdown(
-                '<span class="bt-badge bt-badge-exp">ACTUAL EXPERIMENT ACTIVE</span>',
+                '<span class="bt-badge bt-badge-exp">Actual Experiment</span>',
                 unsafe_allow_html=True,
             )
 

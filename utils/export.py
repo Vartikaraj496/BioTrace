@@ -26,6 +26,7 @@ def observations_to_csv_bytes(obs_df: pd.DataFrame) -> bytes:
             "is_initial_mass",
             "change_level",
             "remarks",
+            "data_source",
         ]
         return pd.DataFrame(columns=cols).to_csv(index=False).encode("utf-8-sig")
     return obs_df.to_csv(index=False).encode("utf-8-sig")
@@ -45,6 +46,7 @@ def env_readings_to_csv_bytes(env_df: pd.DataFrame) -> bytes:
             "microbial_activity",
             "soil_condition",
             "notes",
+            "data_source",
         ]
         return pd.DataFrame(columns=cols).to_csv(index=False).encode("utf-8-sig")
     return env_df.to_csv(index=False).encode("utf-8-sig")
@@ -126,7 +128,7 @@ class _SimplePDFBuilder:
                 cmds.append("0.98 0.85 0.70 rg")
                 cmds.append(
                     "BT /F2 9 Tf 46 768 Td ("
-                    + _pdf_sanitize("ILLUSTRATIVE DEMO MODE - SAMPLE DATA ONLY, NOT ACTUAL RESULTS")
+                    + _pdf_sanitize("SAMPLE DATASET - SEPARATE FROM ACTUAL EXPERIMENT RECORDS")
                     + ") Tj ET"
                 )
             self.y = self.PAGE_H - 112.0
@@ -256,14 +258,14 @@ def generate_pdf_report(
 ) -> bytes:
     """Generate a clean, faculty-ready PDF summary strictly reflecting recorded observations."""
     pdf = _SimplePDFBuilder(
-        title="BioTrace - Experiment Summary Report" + (" [DEMO DATA]" if demo_mode else ""),
+        title="BioTrace - Experiment Summary Report" + (" (Sample Dataset)" if demo_mode else ""),
         subtitle=config.get("project_title", "Rate of Biodegradation of Paper vs Plastic vs Organic Waste"),
         demo_mode=demo_mode,
     )
 
     pdf.add_section(
         "1. Overview ("
-        + ("ILLUSTRATIVE DEMONSTRATION DATASET" if demo_mode else "ACTUAL RECORDED EXPERIMENT")
+        + ("SAMPLE DATASET" if demo_mode else "ACTUAL RECORDED EXPERIMENT")
         + ")"
     )
     pdf.add_kv_row("Project Title", config.get("project_title") or "Not specified")
