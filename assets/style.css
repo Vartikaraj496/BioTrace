@@ -1,0 +1,238 @@
+/* BioTrace – Biodegradation Monitoring and Analysis System */
+:root {
+    --forest-900: #1B4332;
+    --forest-700: #2D6A4F;
+    --leaf-500: #40916C;
+    --leaf-300: #74C69D;
+    --mint-50: #F4F9F5;
+    --mint-100: #E6F2EA;
+    --earth-700: #6D4C41;
+    --earth-200: #EFEBE9;
+    --amber-700: #9A5B13;
+    --amber-100: #FEF3C7;
+    --slate-900: #1E293B;
+    --slate-600: #475569;
+    --slate-200: #E2E8F0;
+    --card-bg: #FFFFFF;
+}
+
+.stApp {
+    background-color: var(--mint-50);
+    color: var(--slate-900);
+    font-family: "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Sidebar Styling */
+section[data-testid="stSidebar"] {
+    background-color: #163829;
+    color: #F8FAFC;
+    border-right: 1px solid #2D6A4F;
+}
+
+section[data-testid="stSidebar"] .stMarkdown,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span {
+    color: #ECFDF5 !important;
+}
+
+section[data-testid="stSidebar"] .stRadio > div > label {
+    background-color: rgba(255, 255, 255, 0.04);
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-bottom: 4px;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+section[data-testid="stSidebar"] .stRadio > div > label:hover {
+    background-color: rgba(116, 198, 157, 0.14);
+    border-color: rgba(116, 198, 157, 0.35);
+}
+
+/* Header Banner */
+.bt-hero {
+    background: linear-gradient(135deg, #1B4332 0%, #2D6A4F 100%);
+    color: #FFFFFF;
+    padding: 1.5rem 1.85rem;
+    border-radius: 14px;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 4px 14px rgba(27, 67, 50, 0.12);
+    border-left: 6px solid #74C69D;
+}
+
+.bt-hero h1 {
+    margin: 0 0 0.35rem 0;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.01em;
+}
+
+.bt-hero p {
+    margin: 0;
+    color: #D8F3DC;
+    font-size: 0.98rem;
+    line-height: 1.45;
+}
+
+/* Cards */
+.bt-card {
+    background-color: var(--card-bg);
+    border: 1px solid #DCE7DF;
+    border-radius: 12px;
+    padding: 1.2rem 1.3rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.bt-card-earth {
+    background-color: #FAF7F5;
+    border: 1px solid #DFD3CD;
+    border-left: 5px solid var(--earth-700);
+    border-radius: 12px;
+    padding: 1.15rem 1.3rem;
+    margin-bottom: 1rem;
+}
+
+.bt-card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--forest-900);
+    margin-bottom: 0.45rem;
+}
+
+.bt-kpi {
+    background-color: #FFFFFF;
+    border: 1px solid #DCE7DF;
+    border-top: 4px solid var(--leaf-500);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    box-shadow: 0 1px 5px rgba(15, 23, 42, 0.04);
+}
+
+.bt-kpi-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--slate-600);
+    margin-bottom: 0.25rem;
+}
+
+.bt-kpi-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--forest-900);
+    line-height: 1.25;
+}
+
+.bt-kpi-sub {
+    font-size: 0.8rem;
+    color: var(--slate-600);
+    margin-top: 0.25rem;
+}
+
+/* Badges */
+.bt-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.bt-badge-exp {
+    background-color: #DCFCE7;
+    color: #166534;
+    border: 1px solid #86EFAC;
+}
+
+.bt-badge-lit {
+    background-color: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FCD34D;
+}
+
+.bt-badge-empty {
+    background-color: #F1F5F9;
+    color: #475569;
+    border: 1px solid #CBD5E1;
+}
+
+.bt-badge-demo {
+    background-color: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FCA5A5;
+}
+
+/* Demo Banner */
+.bt-demo-banner {
+    background-color: #FFF7ED;
+    border: 1px solid #FB923C;
+    border-left: 6px solid #EA580C;
+    color: #7C2D12;
+    padding: 0.85rem 1.1rem;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    font-size: 0.92rem;
+}
+
+/* Section Headers */
+.bt-section-title {
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: var(--forest-900);
+    border-bottom: 2px solid #D8E8DD;
+    padding-bottom: 0.35rem;
+    margin: 1.1rem 0 0.85rem 0;
+}
+
+/* Material Timeline Grid */
+.bt-day-pill-done {
+    background-color: #D8F3DC;
+    color: #1B4332;
+    border: 1px solid #52B788;
+    border-radius: 8px;
+    padding: 0.45rem 0.5rem;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.82rem;
+}
+
+.bt-day-pill-empty {
+    background-color: #F8FAFC;
+    color: #64748B;
+    border: 1px dashed #CBD5E1;
+    border-radius: 8px;
+    padding: 0.45rem 0.5rem;
+    text-align: center;
+    font-size: 0.82rem;
+}
+
+/* SDG Card */
+.bt-sdg-card {
+    background-color: #FFFFFF;
+    border: 1px solid #DCE7DF;
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    height: 100%;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+/* Presentation Mode Enhancements */
+.bt-presentation .bt-card,
+.bt-presentation .bt-kpi {
+    padding: 1.35rem 1.5rem;
+}
+
+.bt-presentation .bt-kpi-value {
+    font-size: 1.55rem;
+}
+
+.bt-presentation p,
+.bt-presentation li {
+    font-size: 1.04rem;
+    line-height: 1.6;
+}

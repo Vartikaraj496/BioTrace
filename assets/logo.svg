@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="BioTrace Logo">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1B4332"/>
+      <stop offset="100%" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#95D5B2"/>
+      <stop offset="100%" stop-color="#52B788"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="108" height="108" rx="24" fill="url(#bgGrad)"/>
+  <circle cx="60" cy="60" r="42" fill="none" stroke="#74C69D" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"/>
+  <!-- Outer leaf silhouette -->
+  <path d="M84 32 C62 32, 36 46, 34 78 C54 78, 82 64, 84 32 Z" fill="url(#leafGrad)"/>
+  <!-- Leaf central vein & trace nodes -->
+  <path d="M31 84 C45 69, 61 53, 81 35" fill="none" stroke="#1B4332" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M49 66 L47 54 M61 55 L58 43 M55 60 L69 59" fill="none" stroke="#1B4332" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Soil / earth arc at bottom -->
+  <path d="M28 89 Q60 98 92 89" fill="none" stroke="#D8F3DC" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="81" cy="35" r="3.2" fill="#FFFFFF"/>
+</svg>
